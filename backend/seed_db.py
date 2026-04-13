@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from app.database import SessionLocal
 from app import models
 
-CSV_PATH = Path(__file__).parent.parent / "FinFun Cashflow - 2026.csv"
+CSV_PATH = Path(__file__).parent / "FinFun Cashflow - 2026.csv"
 YEAR = 2026
 MONTHS_ORDER = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

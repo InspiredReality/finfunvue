@@ -7,34 +7,53 @@
           <span class="brand-name">FinFun</span>
         </div>
         <div class="header-title">Cashflow 2026</div>
-        <div class="header-meta">
-          <span class="meta-tag">SQLite</span>
-          <span class="meta-tag accent">FastAPI</span>
-        </div>
+        <nav class="header-nav">
+          <button
+            class="nav-tab"
+            :class="{ active: currentView === 'transactions' }"
+            @click="currentView = 'transactions'"
+          >
+            Transactions
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: currentView === 'trends' }"
+            @click="currentView = 'trends'"
+          >
+            Trends
+          </button>
+        </nav>
       </div>
     </header>
 
     <main class="app-main">
-      <CashflowTable />
+      <Transactions v-if="currentView === 'transactions'" />
+      <Trends v-else-if="currentView === 'trends'" />
     </main>
   </div>
 </template>
 
 <script setup>
-import CashflowTable from './components/CashflowTable.vue'
+import { ref } from 'vue'
+import Transactions from './components/Transactions.vue'
+import Trends from './components/Trends.vue'
+
+const currentView = ref('transactions')
 </script>
 
 <style scoped>
 .app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .app-header {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   padding: 0 20px;
+  flex-shrink: 0;
 }
 
 .header-inner {
@@ -76,24 +95,30 @@ import CashflowTable from './components/CashflowTable.vue'
   padding-left: 16px;
 }
 
-.header-meta {
+.header-nav {
   margin-left: auto;
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
-.meta-tag {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--color-surface-2);
+.nav-tab {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.15s;
 }
-.meta-tag.accent {
+
+.nav-tab:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.nav-tab.active {
   background: rgba(99, 102, 241, 0.15);
   color: #818cf8;
   border-color: rgba(99, 102, 241, 0.3);
@@ -103,5 +128,6 @@ import CashflowTable from './components/CashflowTable.vue'
   flex: 1;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 </style>
