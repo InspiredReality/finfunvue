@@ -1,0 +1,50 @@
+name: finfun
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: finfun-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finfun
+      POSTGRES_USER: finfun
+      POSTGRES_PASSWORD: finfun_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finfun"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    image: finfun-backend
+    container_name: finfun-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://finfun:finfun_dev@db:5432/finfun
+      FRONTEND_ORIGIN: http://localhost:5173
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: finfun-frontend
+    container_name: finfun-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0
